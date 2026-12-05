@@ -30,6 +30,11 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite:///./data/careerbridge.db"
 
+    # Supabase Storage (Private Bucket for Production Persistence)
+    SUPABASE_URL: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+    SUPABASE_STORAGE_BUCKET: str = "careerbridge-uploads"
+
     # Nexus AI Configuration (Mandatory Exclusive Gateway)
     AI_PROVIDER_MODE: Literal["nexus", "auto", "mock"] = "nexus"
     NEXUS_API_KEY: str = ""
