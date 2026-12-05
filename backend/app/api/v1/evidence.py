@@ -152,21 +152,27 @@ async def upload_evidence(
     if kind not in cat_map:
         raise HTTPException(status_code=400, detail="Invalid kind. Must be resume, project_doc, or screenshot.")
 
-    saved = await validate_and_save_upload(file, owner_id=current_user.id, allowed_exts=cat_map[kind])
+    try:
+        saved = await validate_and_save_upload(file, owner_id=current_user.id, allowed_exts=cat_map[kind])
 
-    item = EvidenceItem(
-        user_id=current_user.id,
-        kind=kind,
-        title=(title.strip() or saved["original_filename"])[:255],
-        stored_rel_path=saved["stored_rel_path"],
-        original_filename=saved["original_filename"],
-        mime_type=saved["mime_type"],
-        file_size_bytes=saved["size_bytes"],
-        sha256=saved["sha256"],
-        processing_status="pending" if async_mode else "processing",
-    )
-    db.add(item)
-    db.flush()
+        item = EvidenceItem(
+            user_id=current_user.id,
+            kind=kind,
+            title=(title.strip() or saved["original_filename"])[:255],
+            stored_rel_path=saved["stored_rel_path"],
+            original_filename=saved["original_filename"],
+            mime_type=saved["mime_type"],
+            file_size_bytes=saved["size_bytes"],
+            sha256=saved["sha256"],
+            processing_status="pending" if async_mode else "processing",
+        )
+        db.add(item)
+        db.flush()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Upload initialization failed: {type(exc).__name__}: {exc}") from exc
 
     from app.services.supabase_storage import SupabaseStorageError, is_supabase_storage_configured, upload_bytes
     if is_supabase_storage_configured():
