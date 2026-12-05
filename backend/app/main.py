@@ -29,8 +29,11 @@ async def lifespan(_app: FastAPI):
             if ia_cols and "parent_attempt_id" not in ia_cols:
                 conn.execute(text("ALTER TABLE interview_attempts ADD COLUMN parent_attempt_id INTEGER"))
     settings = get_settings()
-    settings.upload_path.mkdir(parents=True, exist_ok=True)
-    settings.export_path.mkdir(parents=True, exist_ok=True)
+    try:
+        settings.upload_path.mkdir(parents=True, exist_ok=True)
+        settings.export_path.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
     yield
 
 

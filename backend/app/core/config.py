@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -68,17 +69,23 @@ class Settings(BaseSettings):
 
     @property
     def upload_path(self) -> Path:
-        p = Path(self.UPLOAD_DIR)
-        if not p.is_absolute():
-            p = ROOT_DIR / p
+        if os.getenv("VERCEL"):
+            p = Path("/tmp/careerbridge/uploads")
+        else:
+            p = Path(self.UPLOAD_DIR)
+            if not p.is_absolute():
+                p = ROOT_DIR / p
         p.mkdir(parents=True, exist_ok=True)
         return p
 
     @property
     def export_path(self) -> Path:
-        p = Path(self.EXPORT_DIR)
-        if not p.is_absolute():
-            p = ROOT_DIR / p
+        if os.getenv("VERCEL"):
+            p = Path("/tmp/careerbridge/exports")
+        else:
+            p = Path(self.EXPORT_DIR)
+            if not p.is_absolute():
+                p = ROOT_DIR / p
         p.mkdir(parents=True, exist_ok=True)
         return p
 
