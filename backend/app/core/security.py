@@ -203,10 +203,27 @@ async def validate_and_save_upload(
 
     target_path.write_bytes(content)
     sha256 = hashlib.sha256(content).hexdigest()
+    rel_path = f"user_{owner_id}/{stored_name}"
+
+    from app.services.supabase_storage import (
+        SupabaseStorageError,
+        is_supabase_storage_configured,
+        upload_bytes_to_supabase,
+    )
+
+    if is_supabase_storage_configured():
+        try:
+            upload_bytes_to_supabase(
+                rel_path,
+                content,
+                file.content_type or "application/octet-stream",
+            )
+        except SupabaseStorageError as exc:
+            raise HTTPException(status_code=502, detail=f"Storage upload failed: {exc}") from exc
 
     return {
         "original_filename": raw_name,
-        "stored_rel_path": f"user_{owner_id}/{stored_name}",
+        "stored_rel_path": rel_path,
         "abs_path": str(target_path),
         "extension": ext,
         "mime_type": file.content_type or "application/octet-stream",

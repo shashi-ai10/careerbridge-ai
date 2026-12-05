@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -67,35 +68,35 @@ class Settings(BaseSettings):
     def nexus_is_configured(self) -> bool:
         return bool(self.NEXUS_API_KEY.strip() and self.NEXUS_BASE_URL.strip())
 
+    @staticmethod
+    def _resolve_writable_dir(configured: str, fallback_subdir: str) -> Path:
+        """Resolve a writable directory, falling back to system temp on read-only filesystems."""
+        if os.getenv("VERCEL"):
+            p = Path(tempfile.gettempdir()) / "careerbridge" / fallback_subdir
+            p.mkdir(parents=True, exist_ok=True)
+            return p
+        p = Path(configured)
+        if not p.is_absolute():
+            p = ROOT_DIR / p
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+            return p
+        except OSError:
+            fallback = Path(tempfile.gettempdir()) / "careerbridge" / fallback_subdir
+            fallback.mkdir(parents=True, exist_ok=True)
+            return fallback
+
     @property
     def upload_path(self) -> Path:
-        if os.getenv("VERCEL"):
-            p = Path("/tmp/careerbridge/uploads")
-        else:
-            p = Path(self.UPLOAD_DIR)
-            if not p.is_absolute():
-                p = ROOT_DIR / p
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+        return self._resolve_writable_dir(self.UPLOAD_DIR, "uploads")
 
     @property
     def export_path(self) -> Path:
-        if os.getenv("VERCEL"):
-            p = Path("/tmp/careerbridge/exports")
-        else:
-            p = Path(self.EXPORT_DIR)
-            if not p.is_absolute():
-                p = ROOT_DIR / p
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+        return self._resolve_writable_dir(self.EXPORT_DIR, "exports")
 
     @property
     def reference_path(self) -> Path:
-        p = Path(self.REFERENCE_DATA_DIR)
-        if not p.is_absolute():
-            p = ROOT_DIR / p
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+        return self._resolve_writable_dir(self.REFERENCE_DATA_DIR, "reference")
 
     @property
     def resolved_database_url(self) -> str:

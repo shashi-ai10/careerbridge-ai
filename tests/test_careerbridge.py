@@ -78,6 +78,8 @@ def isolated_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
     monkeypatch.setenv("AI_PROVIDER_MODE", "mock")
+    monkeypatch.setenv("SUPABASE_URL", "")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "")
     monkeypatch.setenv("UPLOAD_DIR", str(upload_dir))
     monkeypatch.setenv("EXPORT_DIR", str(export_dir))
     monkeypatch.setenv("JWT_SECRET_KEY", "test-fixture-secret-key-only-32chars")
@@ -697,3 +699,53 @@ def test_job_study_plan_and_admin_institutions(isolated_client):
     ov_res = client.get("/api/v1/admin/overview", headers=hdr_a)
     assert ov_res.status_code == 200
     assert ov_res.json()["institutions_count"] >= 1
+
+
+def test_read_only_var_data_fallback(monkeypatch: pytest.MonkeyPatch):
+    """Verify /var/data read-only filesystem falls back to writable system temp."""
+    import tempfile
+    from pathlib import Path as _Path
+
+    orig_mkdir = _Path.mkdir
+
+    def fake_mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        if str(self).startswith("/var/data") or "\\var\\data" in str(self):
+            raise OSError(30, "Read-only file system", str(self))
+        return orig_mkdir(self, mode=mode, parents=parents, exist_ok=exist_ok)
+
+    monkeypatch.setattr(_Path, "mkdir", fake_mkdir)
+    s = Settings(
+        UPLOAD_DIR="/var/data/uploads",
+        EXPORT_DIR="/var/data/exports",
+        REFERENCE_DATA_DIR="/var/data/reference",
+    )
+    temp_root = _Path(tempfile.gettempdir()) / "careerbridge"
+    assert s.upload_path == temp_root / "uploads"
+    assert s.export_path == temp_root / "exports"
+    assert s.reference_path == temp_root / "reference"
+
+
+def test_supabase_upload_failure_returns_502(isolated_client, monkeypatch: pytest.MonkeyPatch):
+    """Verify Supabase Storage failure returns HTTP 502 instead of unhandled 500."""
+    from app.services import supabase_storage
+
+    client, _ = isolated_client
+    tok, _ = _register_user(client, "fixture.supafail@example.edu", "[Test Fixture] Supa", "student")
+    hdr = {"Authorization": f"Bearer {tok}"}
+
+    monkeypatch.setattr(supabase_storage, "is_supabase_storage_configured", lambda: True)
+
+    def fail_upload(*args, **kwargs):
+        raise supabase_storage.SupabaseStorageError("Simulated Supabase 503")
+
+    monkeypatch.setattr(supabase_storage, "upload_bytes_to_supabase", fail_upload)
+
+    res_pdf = _build_pdf_bytes(["Built Python and FastAPI web APIs."])
+    resp = client.post(
+        "/api/v1/evidence/upload",
+        headers=hdr,
+        data={"kind": "resume", "title": "Resume"},
+        files={"file": ("resume.pdf", res_pdf, "application/pdf")},
+    )
+    assert resp.status_code == 502
+    assert "Storage upload failed" in resp.json()["detail"]
