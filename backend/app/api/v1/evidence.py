@@ -168,6 +168,12 @@ async def upload_evidence(
     db.add(item)
     db.flush()
 
+    from app.services.supabase_storage import is_supabase_storage_configured, upload_bytes
+    if is_supabase_storage_configured():
+        abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
+        if abs_file.exists():
+            upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
+
     record_audit(
         db,
         actor_id=current_user.id,
@@ -252,6 +258,12 @@ def inspect_github_repository(
     )
     db.add(item)
     db.flush()
+
+    from app.services.supabase_storage import is_supabase_storage_configured, upload_bytes
+    if is_supabase_storage_configured():
+        abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
+        if abs_file.exists():
+            upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
 
     counts = recompute_claim_verifications(db, user_id=current_user.id)
     record_audit(
