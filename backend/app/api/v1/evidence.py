@@ -176,6 +176,7 @@ async def upload_evidence(
 
     from app.services.supabase_storage import SupabaseStorageError, is_supabase_storage_configured, upload_bytes
     if is_supabase_storage_configured():
+        settings = get_settings()
         abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
         if abs_file.exists():
             try:
@@ -274,6 +275,7 @@ def inspect_github_repository(
 
     from app.services.supabase_storage import SupabaseStorageError, is_supabase_storage_configured, upload_bytes
     if is_supabase_storage_configured():
+        settings = get_settings()
         abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
         if abs_file.exists():
             try:
