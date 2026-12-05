@@ -168,11 +168,15 @@ async def upload_evidence(
     db.add(item)
     db.flush()
 
-    from app.services.supabase_storage import is_supabase_storage_configured, upload_bytes
+    from app.services.supabase_storage import SupabaseStorageError, is_supabase_storage_configured, upload_bytes
     if is_supabase_storage_configured():
         abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
         if abs_file.exists():
-            upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
+            try:
+                upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
+            except SupabaseStorageError as exc:
+                db.rollback()
+                raise HTTPException(status_code=502, detail=f"Storage upload failed: {exc}") from exc
 
     record_audit(
         db,
@@ -198,6 +202,9 @@ async def upload_evidence(
     except NexusProviderError as exc:
         db.rollback()
         raise HTTPException(status_code=502, detail=f"Nexus AI error: {exc}") from exc
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=f"Document processing failed: {exc}") from exc
 
     db.refresh(item)
     return {
@@ -259,11 +266,15 @@ def inspect_github_repository(
     db.add(item)
     db.flush()
 
-    from app.services.supabase_storage import is_supabase_storage_configured, upload_bytes
+    from app.services.supabase_storage import SupabaseStorageError, is_supabase_storage_configured, upload_bytes
     if is_supabase_storage_configured():
         abs_file = (settings.upload_path / saved["stored_rel_path"]).resolve()
         if abs_file.exists():
-            upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
+            try:
+                upload_bytes(saved["stored_rel_path"], abs_file.read_bytes(), saved["mime_type"])
+            except SupabaseStorageError as exc:
+                db.rollback()
+                raise HTTPException(status_code=502, detail=f"Storage upload failed: {exc}") from exc
 
     counts = recompute_claim_verifications(db, user_id=current_user.id)
     record_audit(
