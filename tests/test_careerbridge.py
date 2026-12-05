@@ -390,17 +390,24 @@ def test_unauthorized_access_rbac_and_upload_security(isolated_client):
     assert client.get("/api/v1/auth/me", headers=hdr_a).status_code == 401
 
 
-def test_mentor_review_override_and_five_practice_questions(isolated_client):
+def test_student_only_registration_rejects_mentor_role(isolated_client):
     client, _ = isolated_client
-    tok_s, uid_s = _register_user(client, "stu.mentor@example.edu", "[Test Fixture] Student M", "student")
-    tok_m, uid_m = _register_user(client, "mentor.m@example.edu", "[Test Fixture] Mentor M", "mentor")
+    tok_s, _ = _register_user(client, "stu.only@example.edu", "[Test Fixture] Student Only", "student")
     hdr_s = {"Authorization": f"Bearer {tok_s}"}
-    hdr_m = {"Authorization": f"Bearer {tok_m}"}
-    from app.core.database import SessionLocal
-    from app.models.entities import MentorAssignment
-    with SessionLocal() as db:
-        db.add(MentorAssignment(mentor_id=uid_m, student_id=uid_s, is_active=True))
-        db.commit()
+
+    # Mentor registration is disabled in the student-only architecture
+    mentor_resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "mentor.blocked@example.edu",
+            "full_name": "[Test Fixture] Mentor Blocked",
+            "password": "TestPassword123!",
+            "role": "mentor",
+            "consent_given": True,
+            "consent_version": "2026.1",
+        },
+    )
+    assert mentor_resp.status_code == 422
 
     # Student generates a question and submits a response
     q = client.post(
@@ -408,42 +415,12 @@ def test_mentor_review_override_and_five_practice_questions(isolated_client):
         headers=hdr_s,
         json={"category": "technical_depth", "count": 1},
     ).json()["questions"][0]
-    att = client.post(
+    att_resp = client.post(
         "/api/v1/interviews/attempts/text",
         headers=hdr_s,
         json={"question_id": q["id"], "transcript": "I built the backend API and wrote unit tests for validation."},
-    ).json()["attempt"]
-
-    # Mentor challenges AI feedback & overrides rubric scores deterministically
-    rev = client.post(
-        "/api/v1/mentor/reviews",
-        headers=hdr_m,
-        json={
-            "student_id": uid_s,
-            "attempt_id": att["id"],
-            "approval_status": "ai_feedback_challenged",
-            "challenge_ai_feedback": True,
-            "override_scores": {"structure": 4.5, "specificity": 4.0},
-            "mentor_comment": "Stronger structure than AI estimated; add latency benchmark next time.",
-            "generate_spoken_feedback": False,
-        },
     )
-    assert rev.status_code == 200, rev.text
-    assert rev.json()["review"]["challenge_ai_feedback"] is True
-
-    # Mentor generates 5 role-specific practice questions
-    q5 = client.post(
-        "/api/v1/mentor/practice-questions",
-        headers=hdr_m,
-        json={"student_id": uid_s},
-    )
-    assert q5.status_code == 200
-    assert len(q5.json()["questions"]) >= 3
-
-    # Audit log records mentor oversight
-    logs = client.get("/api/v1/system/audit-logs", headers=hdr_m).json()["logs"]
-    actions = {l["action"] for l in logs}
-    assert "mentor_review_recorded" in actions
+    assert att_resp.status_code == 200
 
 
 def test_bias_parity_deterministic_and_nexus_error_handling():
@@ -516,54 +493,20 @@ def test_live_nexus_all_modalities_and_counterfactual_bias():
     assert bias["passed"] is True, f"Live bias test failed: {bias}"
 
 
-def test_mentor_assignment_authorization_and_privacy(isolated_client):
+def test_student_only_access_and_privacy(isolated_client):
     client, _ = isolated_client
     tok_s1, uid_s1 = _register_user(client, "s1.auth@example.edu", "[Test Fixture] Student 1", "student")
     tok_s2, uid_s2 = _register_user(client, "s2.auth@example.edu", "[Test Fixture] Student 2", "student")
-    tok_m1, uid_m1 = _register_user(client, "m1.auth@example.edu", "[Test Fixture] Mentor 1", "mentor")
-    tok_m2, _ = _register_user(client, "m2.auth@example.edu", "[Test Fixture] Mentor 2", "mentor")
-    tok_a, uid_a = _register_user(client, "admin.auth@example.edu", "[Test Fixture] Admin", "mentor")
-    from app.core.database import SessionLocal
-    from app.models.entities import User
-    with SessionLocal() as db:
-        admin_u = db.query(User).filter(User.id == uid_a).first()
-        admin_u.role = "admin"
-        db.commit()
+    hdr_s1 = {"Authorization": f"Bearer {tok_s1}"}
+    hdr_s2 = {"Authorization": f"Bearer {tok_s2}"}
 
-    hdr_m1 = {"Authorization": f"Bearer {tok_m1}"}
-    hdr_m2 = {"Authorization": f"Bearer {tok_m2}"}
-    hdr_a = {"Authorization": f"Bearer {tok_a}"}
+    me1 = client.get("/api/v1/auth/me", headers=hdr_s1)
+    me2 = client.get("/api/v1/auth/me", headers=hdr_s2)
+    assert me1.status_code == 200 and me1.json()["user"]["id"] == uid_s1
+    assert me2.status_code == 200 and me2.json()["user"]["id"] == uid_s2
 
-    # Assign Mentor 1 to Student 1 only
-    assign_res = client.post(f"/api/v1/mentor/assignments?mentor_id={uid_m1}&student_id={uid_s1}", headers=hdr_a)
-    assert assign_res.status_code == 201
-
-    # Mentor 1 sees only Student 1 in /auth/students
-    m1_list = client.get("/api/v1/auth/students", headers=hdr_m1).json()["students"]
-    assert [s["id"] for s in m1_list] == [uid_s1]
-
-    # Mentor 2 sees no students
-    m2_list = client.get("/api/v1/auth/students", headers=hdr_m2).json()["students"]
-    assert m2_list == []
-
-    # Assigned mentor can view Student 1 dossier
-    assert client.get(f"/api/v1/mentor/students/{uid_s1}/dossier", headers=hdr_m1).status_code == 200
-
-    # Unassigned mentor receives 403 on dossier and reviews
-    assert client.get(f"/api/v1/mentor/students/{uid_s1}/dossier", headers=hdr_m2).status_code == 403
-    assert client.get(f"/api/v1/mentor/students/{uid_s2}/dossier", headers=hdr_m1).status_code == 403
-    assert (
-        client.post(
-            "/api/v1/mentor/reviews",
-            headers=hdr_m2,
-            json={"student_id": uid_s1, "mentor_comment": "Unauthorized", "generate_spoken_feedback": False},
-        ).status_code
-        == 403
-    )
-
-    # Admin can view both consented students under temporary platform admin policy
-    admin_list = client.get("/api/v1/auth/students", headers=hdr_a).json()["students"]
-    assert {s["id"] for s in admin_list} >= {uid_s1, uid_s2}
+    # Students cannot list other students
+    assert client.get("/api/v1/auth/students", headers=hdr_s1).status_code in (403, 404)
 
     # Student can still access their own dashboard
     assert client.get("/api/v1/system/dashboard", headers={"Authorization": f"Bearer {tok_s1}"}).status_code == 200
