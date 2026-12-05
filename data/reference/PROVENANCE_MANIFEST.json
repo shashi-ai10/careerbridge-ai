@@ -1,0 +1,111 @@
+{
+  "generated_at_utc": "2026-12-01T14:51:03.787995+00:00",
+  "strict_real_data_policy": "All records in this directory are downloaded directly from official public occupational taxonomies (O*NET 31.0 and European Commission ESCO API). They are strictly reference taxonomies and must never be presented as live job advertisements or candidate records.",
+  "datasets": [
+    {
+      "dataset_id": "onet_31_0_occupation_data",
+      "name": "O*NET 31.0 Database \u2014 Occupation Data",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/occupation_data.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:49:21.976304+00:00",
+      "record_count": 1016,
+      "sha256": "a09eae1d6609686e44e05b7290993a1c8b523d8ca224bc0eedc194c855c3ee02",
+      "local_raw_file": "data/reference/raw/onet_occupation_data.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "onet_31_0_software_skills",
+      "name": "O*NET 31.0 Database \u2014 Software Skills",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/software_skills.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:49:29.715933+00:00",
+      "record_count": 31821,
+      "sha256": "6aabb96b464288db849580e6510530efff3f80e25dde2bb23f1fc36bb526b016",
+      "local_raw_file": "data/reference/raw/onet_software_skills.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "onet_31_0_essential_skills",
+      "name": "O*NET 31.0 Database \u2014 Essential Skills",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/essential_skills.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:49:34.730580+00:00",
+      "record_count": 18200,
+      "sha256": "68c4d31d8c55077238395dca40cc4e6d32e6a608b5474bb8264b1f98ae415bd7",
+      "local_raw_file": "data/reference/raw/onet_essential_skills.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "onet_31_0_transferable_skills",
+      "name": "O*NET 31.0 Database \u2014 Transferable Skills",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/transferable_skills.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:49:47.666692+00:00",
+      "record_count": 45500,
+      "sha256": "f17d0419e818a3bf2f55076510c76c4aef01cc8f5aee2670d2f44f6f44ac60f7",
+      "local_raw_file": "data/reference/raw/onet_transferable_skills.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "onet_31_0_knowledge",
+      "name": "O*NET 31.0 Database \u2014 Knowledge",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/knowledge.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:50:04.746490+00:00",
+      "record_count": 60060,
+      "sha256": "88092e17d16096cdebe292fee4389deb460edda24ae8b4637212c69c71562f55",
+      "local_raw_file": "data/reference/raw/onet_knowledge.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "onet_31_0_task_statements",
+      "name": "O*NET 31.0 Database \u2014 Task Statements",
+      "source_organization": "U.S. Department of Labor / O*NET Center",
+      "source_url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/task_statements.csv",
+      "landing_page": "https://www.onetcenter.org/database.html",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "collection_date_utc": "2026-12-01T14:50:12.144806+00:00",
+      "record_count": 18838,
+      "sha256": "4568e14d8db6f05551ad37e056e909b13ebae4a26bcb5ff915bb5f281d582c57",
+      "local_raw_file": "data/reference/raw/onet_task_statements.csv",
+      "data_classification": "official_occupational_reference"
+    },
+    {
+      "dataset_id": "esco_api_occupations_skills",
+      "name": "ESCO (European Skills, Competences, Qualifications and Occupations) Official API Slice",
+      "source_organization": "European Commission \u2014 Directorate-General for Employment, Social Affairs and Inclusion",
+      "source_url": "https://ec.europa.eu/esco/api/resource/occupation",
+      "landing_page": "https://esco.ec.europa.eu/en/use-esco/download",
+      "license": "European Commission Reuse Notice / Open Data (Attribution required)",
+      "license_url": "https://esco.ec.europa.eu/en/use-esco/use-esco-data",
+      "collection_date_utc": "2026-12-01T14:51:03.667763+00:00",
+      "record_count": 35,
+      "unique_skills_count": 738,
+      "sha256": "e3ac6df173f7bd826c5eedafa89ac8ea1b7dcff787af3d2fc0e3be21ff6bd84c",
+      "local_raw_file": "data/reference/raw/esco_occupations_api.json",
+      "data_classification": "official_occupational_reference"
+    }
+  ],
+  "processed_outputs": {
+    "onet_occupations_file": "data/reference/onet_occupations.json",
+    "onet_occupations_count": 1016,
+    "esco_occupations_file": "data/reference/esco_occupations.json",
+    "esco_occupations_count": 35
+  }
+}

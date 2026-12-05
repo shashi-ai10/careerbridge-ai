@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  /* 1. Primitive Tokens */
+  --cb-slate-50: #f8fafc;
+  --cb-slate-100: #f1f5f9;
+  --cb-slate-200: #e2e8f0;
+  --cb-slate-300: #cbd5e1;
+  --cb-slate-500: #64748b;
+  --cb-slate-600: #475569;
+  --cb-slate-900: #0f172a;
+  --cb-indigo-50: #eef2ff;
+  --cb-indigo-200: #c7d2fe;
+  --cb-indigo-600: #4f46e5;
+  --cb-indigo-700: #4338ca;
+  --cb-indigo-800: #3730a3;
+  --cb-emerald-50: #ecfdf5;
+  --cb-emerald-700: #047857;
+  --cb-amber-50: #fffbeb;
+  --cb-amber-700: #b45309;
+
+  /* 2. Semantic Tokens */
+  --cb-bg: var(--cb-slate-50);
+  --cb-surface: #ffffff;
+  --cb-surface-subtle: var(--cb-slate-100);
+  --cb-border: var(--cb-slate-200);
+  --cb-border-strong: var(--cb-slate-300);
+  --cb-ink: var(--cb-slate-900);
+  --cb-ink-muted: var(--cb-slate-600);
+  --cb-ink-subtle: var(--cb-slate-500);
+  --cb-accent: var(--cb-indigo-700);
+  --cb-accent-hover: var(--cb-indigo-800);
+  --cb-accent-soft: var(--cb-indigo-50);
+  --cb-accent-border: var(--cb-indigo-200);
+  --cb-supported-fg: var(--cb-emerald-700);
+  --cb-supported-bg: var(--cb-emerald-50);
+  --cb-weak-fg: var(--cb-amber-700);
+  --cb-weak-bg: var(--cb-amber-50);
+  --cb-unverified-fg: var(--cb-slate-600);
+  --cb-unverified-bg: var(--cb-slate-100);
+
+  /* 3. Component Tokens */
+  --cb-card-radius: 1rem;
+  --cb-button-radius: 0.75rem;
+  --cb-blue-glow: 0 0 28px rgba(79, 70, 229, 0.25);
+  --cb-float-shadow: 0 16px 50px rgba(11, 17, 32, 0.45);
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--cb-bg);
+  color: var(--cb-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-ref {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cb-slate-300);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Accessible focus ring */
+*:focus-visible {
+  outline: 2px solid var(--cb-accent);
+  outline-offset: 2px;
+}
+
+@keyframes pulse-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-waveform-bar {
+  animation: pulse-bar 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
